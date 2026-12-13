@@ -1,0 +1,112 @@
+syntax = "proto3";
+package messenger.v1;
+
+option go_package = "server/internal/gen/messengerpb;messengerpb";
+
+// ===================== client -> server =====================
+
+message ClientFrame {
+  string request_id = 1;                  // client generates; server echoes it in the response
+  oneof payload {
+    SendMessageRequest send = 10;
+    SyncRequest        sync = 11;
+    Ack                ack = 12;         // no response expected
+  }
+}
+
+message SendMessageRequest {
+  string client_msg_id = 1;               // UUID, dedup on resend
+  int64  chat_id = 2;
+  string content = 3;
+}
+
+message SyncRequest {
+  repeated ChatState chat_states = 1;     // chats the client already knows
+}
+
+message ChatState {
+  int64 chat_id = 1;
+  int64 last_seq = 2;                     // client has everything up to this seq
+}
+
+
+message Ack {
+  int64         chat_id = 1;
+  int64         seq = 2;
+  MessageStatus status = 3;              // DELIVERED or READ
+}
+
+// ===================== server -> client =====================
+
+message ServerFrame {
+  string request_id = 1;                  // filled for responses, empty for pushes
+  oneof payload {
+    // responses
+    SendMessageResponse  send_result = 10;
+    SyncResponse         sync_result = 11;
+    // pushes
+    ChatMessage          new_message = 20;
+    Chat                 chat_added = 21;
+    int64                chat_removed = 22;   // chat_id
+    MessagesStatusUpdate status_update = 23;
+    // errors
+    Error                error = 30;
+  }
+}
+
+message SendMessageResponse {
+  string client_msg_id = 1;
+  int64  message_id = 2;
+  int64  seq = 3;
+  int64  created_at = 4;
+}
+
+message SyncResponse {
+  repeated Chat        new_chats = 1;  // chats the client didn't know about
+  repeated int64       removed_chat_ids = 2;  // chats the user is no longer a member of
+  repeated ChatMessage messages = 3;  // missing messages (known chats) + last N (new chats)
+  bool                 has_more = 4;  // repeat sync with updated chat_states
+}
+
+message Chat {
+  int64          chat_id = 1;
+  ChatType       type = 2;
+  string         title = 3;          // empty for direct chats
+  repeated int64 member_ids = 4;
+  int64          last_seq = 5;
+  int64          created_at = 6;
+}
+
+message ChatMessage {
+  int64  chat_id = 1;
+  int64  seq = 2;
+  int64  message_id = 3;
+  int64  sender_id = 4;
+  string content = 5;
+  int64  created_at = 6;
+}
+
+// "user_id has received / read everything up to seq in chat_id"
+message MessagesStatusUpdate {
+  int64         chat_id = 1;
+  int64         user_id = 2;              // who received/read (needed in groups)
+  int64         seq = 3;
+  MessageStatus status = 4;
+}
+
+message Error {
+  string code = 1;
+  string text = 2;
+}
+
+enum ChatType {
+  CHAT_TYPE_UNSPECIFIED = 0;
+  CHAT_TYPE_DIRECT = 1;
+  CHAT_TYPE_GROUP = 2;
+}
+
+enum MessageStatus {
+  MESSAGE_STATUS_UNSPECIFIED = 0;
+  MESSAGE_STATUS_DELIVERED = 1;
+  MESSAGE_STATUS_READ = 2;
+}
