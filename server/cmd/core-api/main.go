@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log/slog"
 	"server/internal/platform/config"
 	"server/internal/platform/httpx"
 	"server/internal/platform/logging"
@@ -13,11 +14,11 @@ func main() {
 	}
 	//todo create handles from business logic
 
-	logger := logging.InitLogger(conf.LogFile)
+	logging.InitLogger(conf.LogFile)
 
-	err = httpx.RunWithGracefulShutdown(conf, logger, nil)
+	err = httpx.RunWithGracefulShutdown(conf, nil)
 	if err != nil {
-		logger.Error("Error:", err)
+		slog.Error("Error:", err)
 		return
 	}
 }

@@ -5,8 +5,7 @@ import (
 	"os"
 )
 
-func InitLogger(logFile *os.File) *slog.Logger {
+func InitLogger(logFile *os.File) {
 	logger := slog.New(slog.NewTextHandler(logFile, nil))
 	slog.SetDefault(logger)
-	return logger
 }

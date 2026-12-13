@@ -38,7 +38,7 @@ type HandlerWithApi struct {
 	apiPath string
 }
 
-func RunWithGracefulShutdown(conf config.ServerConfig, logger *slog.Logger, handlersAndApi []HandlerWithApi) error {
+func RunWithGracefulShutdown(conf config.ServerConfig, handlersAndApi []HandlerWithApi) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	mux := http.NewServeMux()
@@ -52,14 +52,18 @@ func RunWithGracefulShutdown(conf config.ServerConfig, logger *slog.Logger, hand
 	errChan := make(chan error, 1)
 
 	go func() {
-		logger.Info("starting server")
+		slog.Info("starting server")
 		errChan <- server.ListenAndServe()
 	}()
 
 	defer func(server *http.Server, ctx context.Context) {
-		err := server.Shutdown(ctx)
+		// todo: shutdown WS here as well
+		// todo: maybe move to dispose func
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		err := server.Shutdown(shutdownCtx)
 		if err != nil {
-			logger.Error("server shutdown error", err)
+			slog.Error("server shutdown error", err)
 		}
 	}(server, ctx)
 
@@ -67,15 +71,15 @@ func RunWithGracefulShutdown(conf config.ServerConfig, logger *slog.Logger, hand
 	case err := <-errChan:
 		{
 			// maybe we can handle other types of errors without shotdown
-			if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			if err != nil && errors.Is(err, http.ErrServerClosed) {
 				return nil
 			}
-			logger.Error("server error", err)
+			slog.Error("server error", "err", err)
 			return err
 		}
 	case <-ctx.Done():
 		{
-			logger.Info("shutting down server")
+			slog.Info("shutting down server")
 			return nil
 		}
 	}
