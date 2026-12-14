@@ -5,14 +5,12 @@ import (
 )
 
 type ServerConfig struct {
-	HTTPAddr    string
-	LogFile     *os.File
-	DatabaseURL string
+	HTTPAddr string
+	LogFile  *os.File
 }
 
 func LoadConfig() (ServerConfig, error) {
 	// todo: read env variables and mybe some config file
-	databaseURL := os.Getenv("DATABASE_URL")
 	httpAddr := os.Getenv("HTTP_ADDR")
 	logFilePath := os.Getenv("LOG_FILE")
 	logFile, err := os.OpenFile(logFilePath, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0644)
@@ -22,8 +20,7 @@ func LoadConfig() (ServerConfig, error) {
 	}
 
 	return ServerConfig{
-		HTTPAddr:    httpAddr,
-		LogFile:     logFile,
-		DatabaseURL: databaseURL,
+		HTTPAddr: httpAddr,
+		LogFile:  logFile,
 	}, nil
 }
