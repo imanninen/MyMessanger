@@ -1,2 +1,19 @@
+name: messenger
+
 services:
-  
+  nginx:
+    image: nginx:latest
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - auth
+  auth:
+    build:
+      context: ../../server
+      dockerfile: cmd/auth/Dockerfile
+
+
+
+

@@ -12,7 +12,6 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	//todo create handles from business logic
 
 	logging.InitLogger(conf.LogFile)
 
