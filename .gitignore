@@ -1,1 +1,5 @@
 .idea
+
+# TLS certificates and private keys (generated locally with mkcert)
+deploy/compose/certs/
+*.pem

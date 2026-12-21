@@ -2,6 +2,7 @@ package main
 
 import (
 	"log/slog"
+	"server/internal/auth"
 	"server/internal/platform/config"
 	"server/internal/platform/httpx"
 	"server/internal/platform/logging"
@@ -14,8 +15,9 @@ func main() {
 	}
 
 	logging.InitLogger(conf.LogFile)
+	handlers := auth.GetHandlers()
 
-	err = httpx.RunWithGracefulShutdown(conf, nil)
+	err = httpx.RunWithGracefulShutdown(conf, handlers)
 	if err != nil {
 		slog.Error("Error:", err)
 		return

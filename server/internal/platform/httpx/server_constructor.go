@@ -34,8 +34,8 @@ func constructNewServer(addr string, handler http.Handler) *http.Server {
 }
 
 type HandlerWithApi struct {
-	Handler http.Handler
-	apiPath string
+	HandlerFunc http.HandlerFunc
+	ApiPath     string
 }
 
 func RunWithGracefulShutdown(conf config.ServerConfig, handlersAndApi []HandlerWithApi) error {
@@ -44,7 +44,7 @@ func RunWithGracefulShutdown(conf config.ServerConfig, handlersAndApi []HandlerW
 	mux := http.NewServeMux()
 
 	for _, handlerWithApi := range handlersAndApi {
-		mux.Handle(handlerWithApi.apiPath, handlerWithApi.Handler)
+		mux.Handle(handlerWithApi.ApiPath, handlerWithApi.HandlerFunc)
 	}
 
 	server := constructNewServer(conf.HTTPAddr, mux)
