@@ -1,0 +1,4 @@
+# Files not sent to the Docker build context
+.idea
+**/.DS_Store
+*.log
