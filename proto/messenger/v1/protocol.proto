@@ -39,17 +39,14 @@ message Ack {
 // ===================== server -> client =====================
 
 message ServerFrame {
-  string request_id = 1;                  // filled for responses, empty for pushes
+  string request_id = 1;
   oneof payload {
-    // responses
     SendMessageResponse  send_result = 10;
     SyncResponse         sync_result = 11;
-    // pushes
     ChatMessage          new_message = 20;
     Chat                 chat_added = 21;
-    int64                chat_removed = 22;   // chat_id
+    int64                chat_removed = 22;
     MessagesStatusUpdate status_update = 23;
-    // errors
     Error                error = 30;
   }
 }
@@ -62,16 +59,16 @@ message SendMessageResponse {
 }
 
 message SyncResponse {
-  repeated Chat        new_chats = 1;  // chats the client didn't know about
-  repeated int64       removed_chat_ids = 2;  // chats the user is no longer a member of
-  repeated ChatMessage messages = 3;  // missing messages (known chats) + last N (new chats)
-  bool                 has_more = 4;  // repeat sync with updated chat_states
+  repeated Chat        new_chats = 1;
+  repeated int64       removed_chat_ids = 2;
+  repeated ChatMessage messages = 3;
+  bool                 has_more = 4;
 }
 
 message Chat {
   int64          chat_id = 1;
   ChatType       type = 2;
-  string         title = 3;          // empty for direct chats
+  string         title = 3;
   repeated int64 member_ids = 4;
   int64          last_seq = 5;
   int64          created_at = 6;
