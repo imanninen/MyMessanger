@@ -30,10 +30,6 @@ services:
     environment:
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?set in .env}
       CHAT_DB_PASSWORD: ${CHAT_DB_PASSWORD:?set in .env}
-      # TCP connections to 127.0.0.1/::1 inside the container require a password too
-      # (image default is "trust"). Applied by initdb, i.e. only on first start (empty volume).
-      # Unix socket stays "trust": needed by init scripts and `docker compose exec postgres psql`.
-      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
     ports:
       - "5433:5432"
     volumes:
