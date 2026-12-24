@@ -6,12 +6,14 @@ import (
 	plt_http "server/internal/platform/httpx"
 )
 
+const apiPrefix = "/api/v1/auth"
+
 func GetHandlers() []plt_http.HandlerWithApi {
 	return []plt_http.HandlerWithApi{
-		{ApiPath: "POST /auth/register", HandlerFunc: register},
-		{ApiPath: "POST /auth/login", HandlerFunc: login},
-		{ApiPath: "POST /auth/refresh", HandlerFunc: refresh},
-		{ApiPath: "POST /auth/logout", HandlerFunc: logout},
+		{ApiPath: "POST " + apiPrefix + "/register", HandlerFunc: register},
+		{ApiPath: "POST " + apiPrefix + "/login", HandlerFunc: login},
+		{ApiPath: "POST " + apiPrefix + "/refresh", HandlerFunc: refresh},
+		{ApiPath: "POST " + apiPrefix + "/logout", HandlerFunc: logout},
 		{ApiPath: "GET /healthz", HandlerFunc: healthz},
 	}
 }
