@@ -63,7 +63,7 @@ func RunWithGracefulShutdown(conf config.ServerConfig, handlersAndApi []HandlerW
 		defer cancel()
 		err := server.Shutdown(shutdownCtx)
 		if err != nil {
-			slog.Error("server shutdown error", err)
+			slog.Error("server shutdown error", "err", err)
 		}
 	}(server, ctx)
 
