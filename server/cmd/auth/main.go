@@ -4,10 +4,10 @@ import (
 	"context"
 	"log/slog"
 	"os"
-	"server/internal/auth/storage"
 	"time"
 
 	"server/internal/auth"
+	"server/internal/auth/storage"
 	"server/internal/platform/config"
 	"server/internal/platform/httpx"
 	"server/internal/platform/logging"
@@ -38,10 +38,9 @@ func main() {
 	defer pool.Close()
 	slog.Info("connected to database")
 
-	// TODO: pass store to the auth service once it exists
-	_ = storage.NewStore(pool)
-
-	handlers := auth.GetHandlers()
+	store := storage.NewStore(pool)
+	svc := auth.NewService(store)
+	handlers := auth.NewHandler(svc).GetHandlers()
 
 	err = httpx.RunWithGracefulShutdown(conf, handlers)
 	if err != nil {
