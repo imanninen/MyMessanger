@@ -10,7 +10,7 @@ COMPOSE_ENV := ../deploy/compose/.env
 AUTH_DB_URL ?= postgres://auth_service:$(AUTH_DB_PASSWORD)@localhost:5433/auth?sslmode=disable
 AUTH_MIGRATIONS := internal/migrations/auth
 
-.PHONY: proto check-auth-db migrate-auth-up migrate-auth-down migrate-auth-status
+.PHONY: proto check-auth-db migrate-auth-up migrate-auth-down migrate-auth-status test-auth-store
 proto:
 	protoc --proto_path=$(PROTO_ROOT) --go_out=. --go_opt=module=server $(PROTO_ROOT)/messenger/v1/*.proto
 
@@ -28,3 +28,7 @@ migrate-auth-down: check-auth-db
 
 migrate-auth-status: check-auth-db
 	@$(GOOSE) -dir $(AUTH_MIGRATIONS) postgres "$(AUTH_DB_URL)" status
+
+# integration tests of the auth store against the compose Postgres (each test rolls back its transaction)
+test-auth-store: check-auth-db
+	@AUTH_TEST_DATABASE_URL="$(AUTH_DB_URL)" go test -count=1 -v ./internal/auth/...

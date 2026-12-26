@@ -18,7 +18,8 @@ CREATE TABLE refresh_tokens
     user_id     bigint      NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     family_id   uuid        NOT NULL,                                   -- all rotations of one login
     token_hash  bytea       NOT NULL UNIQUE,                            -- SHA-256(token), never the token
-    expires_at  timestamptz NOT NULL,
+    expires_at  timestamptz NOT NULL,                                   -- idle limit: now() + 30d on each rotation
+    session_expires_at timestamptz NOT NULL,                            -- absolute limit: login + 90d, copied on rotation
     revoked_at  timestamptz,                                            -- NULL = active
     replaced_by uuid REFERENCES refresh_tokens (id) ON DELETE SET NULL, -- next token in the rotation chain
     created_at  timestamptz NOT NULL DEFAULT now(),
