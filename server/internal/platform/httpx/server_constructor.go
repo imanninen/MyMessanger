@@ -12,27 +12,6 @@ import (
 	"time"
 )
 
-func constructNewServer(addr string, handler http.Handler) *http.Server {
-	return &http.Server{
-		Addr:                         addr,
-		Handler:                      handler,
-		DisableGeneralOptionsHandler: false,
-		TLSConfig:                    nil,
-		ReadTimeout:                  10 * time.Second,
-		ReadHeaderTimeout:            5 * time.Second,
-		WriteTimeout:                 30 * time.Second,
-		IdleTimeout:                  60 * time.Second,
-		MaxHeaderBytes:               0,
-		TLSNextProto:                 nil,
-		ConnState:                    nil,
-		ErrorLog:                     nil,
-		BaseContext:                  nil,
-		ConnContext:                  nil,
-		HTTP2:                        nil,
-		Protocols:                    nil,
-	}
-}
-
 type HandlerWithApi struct {
 	HandlerFunc http.HandlerFunc
 	ApiPath     string
@@ -84,4 +63,25 @@ func RunWithGracefulShutdown(conf config.ServerConfig, handlersAndApi []HandlerW
 		}
 	}
 
+}
+
+func constructNewServer(addr string, handler http.Handler) *http.Server {
+	return &http.Server{
+		Addr:                         addr,
+		Handler:                      handler,
+		DisableGeneralOptionsHandler: false,
+		TLSConfig:                    nil,
+		ReadTimeout:                  10 * time.Second,
+		ReadHeaderTimeout:            5 * time.Second,
+		WriteTimeout:                 30 * time.Second,
+		IdleTimeout:                  60 * time.Second,
+		MaxHeaderBytes:               0,
+		TLSNextProto:                 nil,
+		ConnState:                    nil,
+		ErrorLog:                     nil,
+		BaseContext:                  nil,
+		ConnContext:                  nil,
+		HTTP2:                        nil,
+		Protocols:                    nil,
+	}
 }

@@ -38,21 +38,6 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// txStore returns a Store bound to a transaction that is rolled back after the test.
-func txStore(t *testing.T) *Store {
-	t.Helper()
-	if testPool == nil {
-		t.Skip("AUTH_TEST_DATABASE_URL is not set")
-	}
-	ctx := context.Background()
-	tx, err := testPool.Begin(ctx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = tx.Rollback(ctx) })
-	return NewStore(tx)
-}
-
 func TestCreateAndGetUser(t *testing.T) {
 	s, ctx := txStore(t), context.Background()
 
@@ -191,4 +176,19 @@ func TestInTxRollback(t *testing.T) {
 	if _, err := s.GetUserByUsername(ctx, "rolled_back"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("user survived rollback: %v", err)
 	}
+}
+
+// txStore returns a Store bound to a transaction that is rolled back after the test.
+func txStore(t *testing.T) *Store {
+	t.Helper()
+	if testPool == nil {
+		t.Skip("AUTH_TEST_DATABASE_URL is not set")
+	}
+	ctx := context.Background()
+	tx, err := testPool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = tx.Rollback(ctx) })
+	return NewStore(tx)
 }

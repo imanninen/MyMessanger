@@ -54,6 +54,23 @@ type Service struct {
 	dummyHash string
 }
 
+type Session struct {
+	UserID           int64
+	AccessToken      string
+	AccessTokenTTL   time.Duration
+	RefreshToken     string
+	RefreshExpiresAt time.Time
+}
+
+type refreshOutcome int
+
+const (
+	refreshRejected refreshOutcome = iota
+	refreshRotated
+	refreshGraced
+	refreshReused
+)
+
 func NewService(store *storage.Store, cfg Config) (*Service, error) {
 	dummyHash, err := hashPassword("dummy-password-for-timing")
 	if err != nil {
@@ -65,14 +82,6 @@ func NewService(store *storage.Store, cfg Config) (*Service, error) {
 		keyID:     keyID(cfg.PrivateKey.Public().(ed25519.PublicKey)),
 		dummyHash: dummyHash,
 	}, nil
-}
-
-type Session struct {
-	UserID           int64
-	AccessToken      string
-	AccessTokenTTL   time.Duration
-	RefreshToken     string
-	RefreshExpiresAt time.Time
 }
 
 func (s *Service) Register(ctx context.Context, username, password string) (storage.User, error) {
@@ -98,25 +107,6 @@ func (s *Service) Register(ctx context.Context, username, password string) (stor
 		return storage.User{}, fmt.Errorf("register: %w", err)
 	}
 	return user, nil
-}
-
-// hashPassword returns an argon2id hash in PHC string format:
-// $argon2id$v=19$m=65536,t=3,p=4$<salt base64>$<key base64>
-// Parameters and salt are stored in the string, so they can change later
-// without breaking existing hashes.
-func hashPassword(password string) (string, error) {
-	salt := make([]byte, argonSaltLen)
-	if _, err := rand.Read(salt); err != nil {
-		return "", err
-	}
-
-	key := argon2.IDKey([]byte(password), salt, argonIterations, argonMemory, argonParallelism, argonKeyLen)
-
-	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s",
-		argon2.Version, argonMemory, argonIterations, argonParallelism,
-		base64.RawStdEncoding.EncodeToString(salt),
-		base64.RawStdEncoding.EncodeToString(key),
-	), nil
 }
 
 func (s *Service) Login(ctx context.Context, username, password, userAgent string) (Session, error) {
@@ -163,15 +153,6 @@ func (s *Service) Login(ctx context.Context, username, password, userAgent strin
 
 	return s.sessionFromFamilyID(user.ID, newFamilyID, raw, token.ExpiresAt, now)
 }
-
-type refreshOutcome int
-
-const (
-	refreshRejected refreshOutcome = iota
-	refreshRotated
-	refreshGraced
-	refreshReused
-)
 
 // Refresh rotates a refresh token: the presented token is revoked and replaced
 // by a new one in the same family. Presenting an already rotated token outside
@@ -272,6 +253,25 @@ func (s *Service) Logout(ctx context.Context, refreshToken string) error {
 		return fmt.Errorf("logout: %w", err)
 	}
 	return nil
+}
+
+// hashPassword returns an argon2id hash in PHC string format:
+// $argon2id$v=19$m=65536,t=3,p=4$<salt base64>$<key base64>
+// Parameters and salt are stored in the string, so they can change later
+// without breaking existing hashes.
+func hashPassword(password string) (string, error) {
+	salt := make([]byte, argonSaltLen)
+	if _, err := rand.Read(salt); err != nil {
+		return "", err
+	}
+
+	key := argon2.IDKey([]byte(password), salt, argonIterations, argonMemory, argonParallelism, argonKeyLen)
+
+	return fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s",
+		argon2.Version, argonMemory, argonIterations, argonParallelism,
+		base64.RawStdEncoding.EncodeToString(salt),
+		base64.RawStdEncoding.EncodeToString(key),
+	), nil
 }
 
 func (s *Service) sessionFromFamilyID(userID int64, familyID uuid.UUID, refreshRaw string, refreshExpiresAt, now time.Time) (Session, error) {

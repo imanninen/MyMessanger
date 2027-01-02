@@ -16,13 +16,13 @@ type Claims struct {
 	jwt.RegisteredClaims
 }
 
-func (c *Claims) UserID() (int64, error) {
-	return strconv.ParseInt(c.Subject, 10, 64)
-}
-
 type Verifier struct {
 	key    ed25519.PublicKey
 	parser *jwt.Parser
+}
+
+func (c *Claims) UserID() (int64, error) {
+	return strconv.ParseInt(c.Subject, 10, 64)
 }
 
 func NewVerifier(key ed25519.PublicKey, issuer, audience string) *Verifier {

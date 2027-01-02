@@ -17,20 +17,6 @@ type HttpsHandler struct {
 	svc *Service
 }
 
-func NewHandler(svc *Service) *HttpsHandler {
-	return &HttpsHandler{svc: svc}
-}
-
-func (h *HttpsHandler) GetHandlers() []plt_http.HandlerWithApi {
-	return []plt_http.HandlerWithApi{
-		{ApiPath: "POST " + apiPrefix + "/register", HandlerFunc: h.register},
-		{ApiPath: "POST " + apiPrefix + "/login", HandlerFunc: h.login},
-		{ApiPath: "POST " + apiPrefix + "/refresh", HandlerFunc: h.refresh},
-		{ApiPath: "POST " + apiPrefix + "/logout", HandlerFunc: h.logout},
-		{ApiPath: "GET /healthz", HandlerFunc: healthz},
-	}
-}
-
 type credentialsRequest struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
@@ -46,6 +32,20 @@ type sessionResponse struct {
 	TokenType   string `json:"token_type"`
 	ExpiresIn   int64  `json:"expires_in"`
 	UserID      int64  `json:"user_id"`
+}
+
+func NewHandler(svc *Service) *HttpsHandler {
+	return &HttpsHandler{svc: svc}
+}
+
+func (h *HttpsHandler) GetHandlers() []plt_http.HandlerWithApi {
+	return []plt_http.HandlerWithApi{
+		{ApiPath: "POST " + apiPrefix + "/register", HandlerFunc: h.register},
+		{ApiPath: "POST " + apiPrefix + "/login", HandlerFunc: h.login},
+		{ApiPath: "POST " + apiPrefix + "/refresh", HandlerFunc: h.refresh},
+		{ApiPath: "POST " + apiPrefix + "/logout", HandlerFunc: h.logout},
+		{ApiPath: "GET /healthz", HandlerFunc: healthz},
+	}
 }
 
 // register: {username, password} -> 201 {user_id, username} | 400 invalid_username/invalid_password | 409 username_taken
