@@ -56,7 +56,7 @@ func txStore(t *testing.T) *Store {
 func TestCreateAndGetUser(t *testing.T) {
 	s, ctx := txStore(t), context.Background()
 
-	created, err := s.CreateUser(ctx, "Igor", "hash1")
+	created, err := s.CreateUser(ctx, "Store_Test_User", "hash1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestCreateAndGetUser(t *testing.T) {
 		t.Fatalf("db-generated fields not returned: %+v", created)
 	}
 
-	got, err := s.GetUserByUsername(ctx, "Igor")
+	got, err := s.GetUserByUsername(ctx, "Store_Test_User")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,8 +72,8 @@ func TestCreateAndGetUser(t *testing.T) {
 		t.Fatalf("got %+v, want %+v", got, created)
 	}
 
-	// case-sensitive: "igor" is a different, non-existent user
-	if _, err := s.GetUserByUsername(ctx, "igor"); !errors.Is(err, ErrNotFound) {
+	// case-sensitive: "store_test_user" is a different, non-existent user
+	if _, err := s.GetUserByUsername(ctx, "store_test_user"); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("want ErrNotFound, got %v", err)
 	}
 }

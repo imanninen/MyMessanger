@@ -1,7 +1,10 @@
 .idea
 
-# TLS certificates and private keys (generated locally with mkcert)
+# TLS certificates and private keys
 deploy/compose/certs/
 *.pem
 *.env
 !*.env.example
+
+# JWT signing keys
+deploy/compose/secrets/

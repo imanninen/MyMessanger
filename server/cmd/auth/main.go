@@ -28,6 +28,12 @@ func main() {
 		os.Exit(1)
 	}
 
+	authConf, err := auth.LoadConfig()
+	if err != nil {
+		slog.Error("load auth config", "err", err)
+		os.Exit(1)
+	}
+
 	connectCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	pool, err := postgresx.NewPool(connectCtx, dbConf.URL)
 	cancel()
@@ -39,7 +45,11 @@ func main() {
 	slog.Info("connected to database")
 
 	store := storage.NewStore(pool)
-	svc := auth.NewService(store)
+	svc, err := auth.NewService(store, authConf)
+	if err != nil {
+		slog.Error("create auth service", "err", err)
+		os.Exit(1)
+	}
 	handlers := auth.NewHandler(svc).GetHandlers()
 
 	err = httpx.RunWithGracefulShutdown(conf, handlers)

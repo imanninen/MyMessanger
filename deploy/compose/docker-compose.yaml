@@ -19,6 +19,8 @@ services:
       - ./auth.env
     environment:
       DATABASE_URL: postgres://auth_service:${AUTH_DB_PASSWORD:?set in .env}@postgres:5432/auth?sslmode=disable
+    secrets:
+      - jwt_private_key
     depends_on:
       postgres:
         condition: service_healthy
@@ -46,4 +48,8 @@ services:
 
 volumes:
   postgres-data:
+
+secrets:
+  jwt_private_key:
+    file: ./secrets/jwt_ed25519.pem
 

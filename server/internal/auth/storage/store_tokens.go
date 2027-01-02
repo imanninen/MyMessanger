@@ -81,6 +81,38 @@ func (s *Store) RevokeRefreshTokenFamily(ctx context.Context, familyID uuid.UUID
 	return tag.RowsAffected(), nil
 }
 
+// RevokeRefreshTokenFamilyByHash revokes the whole session the given token belongs to,
+// in one statement. Works for an already revoked token too. Unknown hash: 0, no error.
+func (s *Store) RevokeRefreshTokenFamilyByHash(ctx context.Context, tokenHash []byte) (int64, error) {
+	const q = `
+		UPDATE refresh_tokens
+		SET revoked_at = now()
+		WHERE family_id = (SELECT family_id FROM refresh_tokens WHERE token_hash = $1)
+		  AND revoked_at IS NULL`
+
+	tag, err := s.db.Exec(ctx, q, tokenHash)
+	if err != nil {
+		return 0, fmt.Errorf("revoke refresh token family by hash: %w", err)
+	}
+	return tag.RowsAffected(), nil
+}
+
+// HasActiveRefreshToken reports whether the session still has a usable token,
+// i.e. it was not logged out or revoked as a whole.
+func (s *Store) HasActiveRefreshToken(ctx context.Context, familyID uuid.UUID) (bool, error) {
+	const q = `
+		SELECT EXISTS (
+			SELECT 1 FROM refresh_tokens
+			WHERE family_id = $1 AND revoked_at IS NULL AND expires_at > now()
+		)`
+
+	var ok bool
+	if err := s.db.QueryRow(ctx, q, familyID).Scan(&ok); err != nil {
+		return false, fmt.Errorf("check active refresh token: %w", err)
+	}
+	return ok, nil
+}
+
 func scanRefreshToken(row pgx.Row) (RefreshToken, error) {
 	var t RefreshToken
 	err := row.Scan(&t.ID, &t.UserID, &t.FamilyID, &t.TokenHash, &t.ExpiresAt, &t.SessionExpiresAt,
